@@ -10,11 +10,24 @@ car" with the code to compare, and where the internet comes from.
 ## Needs carscreen
 
 The widget is a client of the carscreen daemon's control socket,
-`$XDG_RUNTIME_DIR/carscreen/control.sock`. Without carscreen it shows a dimmed car and its
-popup says what carscreen is, with a button to the project page. When carscreen is installed
-but not running, the popup offers to start it (`systemctl --user start carscreen.service`).
-Install carscreen itself from its repository (`./install.sh`; see its README and TESTING.md).
-carscreen also works without the widget, through the `carscreen` command.
+`$XDG_RUNTIME_DIR/carscreen/control.sock`. Install carscreen from its package first:
+
+```sh
+git clone https://github.com/xymbol/carscreen
+cd carscreen/pkgbuild && makepkg -si
+```
+
+makepkg builds carscreen's tagged release, checked against the checksum in its PKGBUILD. The
+AUR is temporarily closed to new accounts; carscreen goes there once it reopens.
+
+Without carscreen the widget shows a dimmed car, and its popup says what carscreen is, with a
+button to the project page. When carscreen is installed but off, the popup lists anything this
+computer is missing (`carscreen-check`) and turns carscreen on (`systemctl --user enable --now
+carscreen.service`); "Turn off carscreen" at the bottom of the popup turns it off again.
+
+The widget installs nothing and needs no root; it runs `carscreen-check`, `systemctl --user`
+and `xdg-open` for the project page, nothing else. carscreen's package holds its root helper
+and polkit rule. carscreen also works without the widget, through the `carscreen` command.
 
 ## Install
 

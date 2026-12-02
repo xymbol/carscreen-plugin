@@ -12,7 +12,7 @@
   "state.error": "Error",
   "state.busy": "Ocupado",
   "tooltip": "Pantalla del auto: %1",
-  "down.detail": "carscreen está instalado pero no está en ejecución.",
+  "down.detail": "carscreen está instalado y apagado.",
   "autoConnect.on": "Conectando a tus autos cuando arrancan",
   "autoConnect.off": "No se conecta solo a tus autos",
   "action.takeBack": "Recuperar la pantalla",
@@ -40,7 +40,10 @@
   "pair.failed.other": "No se pudo emparejar",
   "uplink.none": "Sin internet aparte de la red del auto",
   "uplink.via": "Internet por %1",
-  "down.start": "Iniciar carscreen",
+  "down.start": "Encender carscreen",
   "missing.detail": "Usa la pantalla CarPlay de tu auto como segundo monitor, sin cables. Este widget necesita carscreen, que todavía no está instalado en esta computadora.",
-  "missing.get": "Obtener carscreen"
+  "missing.get": "Obtener carscreen",
+  "down.bluetooth": "La primera sesión con el auto reinicia el Bluetooth una vez, así que los auriculares se desconectan un momento.",
+  "down.problems": "Falta en esta computadora:",
+  "action.turnOff": "Apagar carscreen"
 }

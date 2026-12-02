@@ -12,7 +12,7 @@
   "state.error": "Error",
   "state.busy": "Busy",
   "tooltip": "Car screen: %1",
-  "down.detail": "carscreen is installed but not running.",
+  "down.detail": "carscreen is installed and turned off.",
   "autoConnect.on": "Connecting to your cars when they start",
   "autoConnect.off": "Not connecting to your cars on its own",
   "action.takeBack": "Take the screen back",
@@ -40,7 +40,10 @@
   "pair.failed.other": "Pairing failed",
   "uplink.none": "No internet besides the car's network",
   "uplink.via": "Internet through %1",
-  "down.start": "Start carscreen",
+  "down.start": "Turn on carscreen",
   "missing.detail": "Use your car's CarPlay screen as a second monitor, wirelessly. This widget needs carscreen, which is not installed on this computer yet.",
-  "missing.get": "Get carscreen"
+  "missing.get": "Get carscreen",
+  "down.bluetooth": "The first car session restarts Bluetooth once, so headphones drop for a moment.",
+  "down.problems": "Missing on this computer:",
+  "action.turnOff": "Turn off carscreen"
 }

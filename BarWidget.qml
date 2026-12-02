@@ -89,7 +89,10 @@ BarWidget {
     }
   }
 
-  function startDaemon() { if (root.bar) root.bar.run("systemctl --user start carscreen.service") }
+  // Turning carscreen on or off is its user service, enabled for every login or not. The
+  // widget runs nothing else: carscreen's own commands, never anything as root.
+  function turnOn() { if (root.bar) root.bar.run("systemctl --user enable --now carscreen.service") }
+  function turnOff() { if (root.bar) root.bar.run("systemctl --user disable --now carscreen.service") }
   function openProject() { if (root.bar) root.bar.run("xdg-open " + root.projectUrl) }
 
   Process {
@@ -105,6 +108,21 @@ BarWidget {
     repeat: true
     triggeredOnStart: true
     onTriggered: if (!installCheck.running) installCheck.running = true
+  }
+
+  // What this computer lacks for carscreen (carscreen-check, from the package), one line each;
+  // checked when the popup opens while carscreen is off. Empty when nothing is missing or the
+  // check is not there.
+  property var problems: []
+  function checkComputer() { if (!computerCheck.running) computerCheck.running = true }
+  Process {
+    id: computerCheck
+    command: ["carscreen-check", "--problems"]
+    stdout: StdioCollector { id: checkOut }
+    stderr: StdioCollector {}
+    onExited: function(code) {
+      root.problems = code === 1 ? checkOut.text.split("\n").filter(function(l) { return l !== "" }) : []
+    }
   }
 
   // Look for the daemon every 3 s while it is not there.

@@ -91,6 +91,7 @@ Panel {
   }
 
   function open() { root.controller.show() }
+  onOpenedChanged: if (root.opened && root.carState === "down" && hostWidget) hostWidget.checkComputer()
   function openFromHotkey() { root.open() }
   function close() { root.controller.hide() }
   function toggle() { if (root.opened) root.close(); else root.open() }
@@ -171,12 +172,25 @@ Panel {
           onClicked: { root.hostWidget.openProject(); root.close() }
         }
 
+        Column {
+          width: parent.width
+          visible: root.carState === "down" && !!root.hostWidget && root.hostWidget.problems.length > 0
+          spacing: Style.space(2)
+          Caption { text: root.t("down.problems"); opacity: 1.0 }
+          Repeater {
+            model: root.hostWidget ? root.hostWidget.problems : []
+            Caption { text: "· " + modelData }
+          }
+        }
+
         Button {
           visible: root.carState === "down"
           text: root.t("down.start")
           foreground: root.fg; fontFamily: root.fontFam; bordered: true
-          onClicked: root.hostWidget.startDaemon()
+          onClicked: root.hostWidget.turnOn()
         }
+
+        Caption { visible: root.carState === "down"; text: root.t("down.bluetooth"); opacity: 0.5 }
 
         Row {
           spacing: Style.space(6)
@@ -286,6 +300,14 @@ Panel {
         Caption { visible: !!root.hostWidget && root.hostWidget.lastError !== ""; text: root.hostWidget ? root.hostWidget.lastError : "" }
 
         Caption { visible: !!root.snap; text: root.uplinkText(); opacity: 0.5 }
+
+        Button {
+          visible: !!root.snap && root.sessionState === "off" && !root.pairingActive
+          text: root.t("action.turnOff")
+          iconText: "\u{F0425}"
+          foreground: root.fg; fontFamily: root.fontFam
+          onClicked: { root.hostWidget.turnOff(); root.close() }
+        }
       }
     }
   }
