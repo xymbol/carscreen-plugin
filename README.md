@@ -22,14 +22,15 @@ The checkout pins the package recipe to one commit, and makepkg builds carscreen
 tagged release, checked against the checksum in its PKGBUILD. The AUR is closed to new
 accounts for now; an AUR package may follow if that changes.
 
-Without carscreen the widget shows a dimmed car, and its popup says what carscreen is, with a
-button to the project page. When carscreen is installed but off, the popup lists anything this
-computer is missing (`carscreen-check`) and turns carscreen on (`systemctl --user enable --now
-carscreen.service`); "Turn off carscreen" at the bottom of the popup turns it off again.
+Without carscreen the widget shows a car with a slash, and its popup says what carscreen is,
+with a button to the project page. When carscreen is installed but not running, the popup lists
+anything this computer is missing (`carscreen-check`) and has "Turn on carscreen" (`systemctl
+--user enable --now carscreen.service`). While carscreen runs with no car session or pairing
+under way, "Turn off carscreen" at the bottom of the popup turns it off again.
 
 The widget installs nothing and needs no root; it runs `carscreen-check`, `systemctl --user`
 and `xdg-open` for the project page, nothing else. carscreen's package holds its root helper
-and polkit rule. carscreen also works without the widget, through the `carscreen` command.
+and polkit action. carscreen also works without the widget, through the `carscreen` command.
 
 ## Install
 
@@ -49,7 +50,8 @@ Removing the widget leaves carscreen installed; carscreen's `./uninstall.sh` rem
 
 | State | Icon |
 | --- | --- |
-| not installed, not running, or no car with the switch off | car with a slash, dimmed |
+| not installed | car with a slash |
+| not running, or no car with the switch off | car with a slash, dimmed |
 | waiting, car found, connecting, the car is using the screen | car |
 | on the car screen | car connected |
 | error | car with a slash, urgent color |
