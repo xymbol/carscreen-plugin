@@ -13,12 +13,14 @@ The widget is a client of the carscreen daemon's control socket,
 `$XDG_RUNTIME_DIR/carscreen/control.sock`. Install carscreen from its package first:
 
 ```sh
-git clone https://github.com/xymbol/carscreen
-cd carscreen/pkgbuild && makepkg -si
+git clone https://github.com/xymbol/carscreen && cd carscreen &&
+  git checkout 487c6e6e417b4720de1b6112cf71d5d072515096 &&
+  cd pkgbuild && makepkg -si
 ```
 
-makepkg builds carscreen's tagged release, checked against the checksum in its PKGBUILD. The
-AUR is temporarily closed to new accounts; carscreen goes there once it reopens.
+The checkout pins the package recipe to one commit, and makepkg builds carscreen's
+tagged release, checked against the checksum in its PKGBUILD. The AUR is closed to new
+accounts for now; an AUR package may follow if that changes.
 
 Without carscreen the widget shows a dimmed car, and its popup says what carscreen is, with a
 button to the project page. When carscreen is installed but off, the popup lists anything this
