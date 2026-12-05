@@ -80,6 +80,9 @@ The plugin follows carscreen's version: both start at 0.1.0 and are released tog
 plugin version works with the carscreen release of the same number. It speaks carscreen's
 control protocol 0.1 (`libs/control/SPEC.md`).
 
+Changes in each release are in
+[carscreen's changelog](https://github.com/xymbol/carscreen/blob/master/CHANGELOG.md).
+
 ## License
 
 MIT, see LICENSE. CarPlay is a trademark of Apple Inc.; carscreen is an independent project,
