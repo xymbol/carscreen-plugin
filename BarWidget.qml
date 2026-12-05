@@ -16,7 +16,8 @@ BarWidget {
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
   readonly property var tr: strings
 
-  readonly property string socketPath: (Quickshell.env("XDG_RUNTIME_DIR") || ("/run/user/" + Quickshell.env("UID"))) + "/carscreen/control.sock"
+  readonly property string socketDir: (Quickshell.env("XDG_RUNTIME_DIR") || ("/run/user/" + Quickshell.env("UID"))) + "/carscreen"
+  readonly property string socketPath: socketDir + "/control.sock"
 
   // The daemon's latest state (the spec's `state` event), or null while it is not running.
   property var snap: null
@@ -24,8 +25,9 @@ BarWidget {
   // The last command the daemon refused, shown in the popup.
   property string lastError: ""
 
-  // Whether carscreen itself is on this computer (its user service exists); checked while the
-  // daemon cannot be reached. True until known, so a slow check never shows "not installed".
+  // Whether carscreen itself is on this computer (its user service exists); checked at start,
+  // when the socket goes away and when the popup opens without the daemon. True until known,
+  // so a slow check never shows "not installed".
   property bool installed: true
   readonly property string projectUrl: "https://github.com/xymbol/carscreen"
 
@@ -102,19 +104,17 @@ BarWidget {
     stderr: StdioCollector {}
     onExited: function(code) { root.installed = code === 0 }
   }
-  Timer {
-    interval: 15000
-    running: !control.connected
-    repeat: true
-    triggeredOnStart: true
-    onTriggered: if (!installCheck.running) installCheck.running = true
-  }
+  function checkInstalled() { if (!installCheck.running) installCheck.running = true }
+  Component.onCompleted: checkInstalled()
 
   // What this computer lacks for carscreen (carscreen-check, from the package), one line each;
   // checked when the popup opens while carscreen is off. Empty when nothing is missing or the
   // check is not there.
   property var problems: []
-  function checkComputer() { if (!computerCheck.running) computerCheck.running = true }
+  function checkComputer() {
+    checkInstalled()
+    if (!computerCheck.running) computerCheck.running = true
+  }
   Process {
     id: computerCheck
     command: ["carscreen-check", "--problems"]
@@ -125,13 +125,62 @@ BarWidget {
     }
   }
 
-  // Look for the daemon every 3 s while it is not there.
+  // The daemon's socket comes and goes with it, so the widget watches the socket's folder and
+  // connects when the socket appears, instead of trying on a timer: each failed try logs a
+  // warning in the shell's journal. The folder is made first (0700, as the daemon makes it),
+  // since a watch needs it to exist. Once the watch is up, a socket already there is tried.
+  // setpriv stops the watch with the shell, which doesn't always stop its children.
+  Process {
+    id: socketWatch
+    command: ["setpriv", "--pdeathsig", "TERM", "sh", "-c",
+      'mkdir -p -m 700 "$1" && exec inotifywait -m -e create,delete,delete_self --format "%e|%f" "$1"',
+      "carscreen-watch", root.socketDir]
+    running: true
+    property real startedAt: 0
+    property int quickExits: 0
+    onRunningChanged: if (running) startedAt = Date.now()
+    stdout: SplitParser {
+      onRead: function(line) {
+        var fields = String(line).split("|")
+        // inotifywait keeps running once its folder is gone, watching nothing.
+        if (fields[0].indexOf("DELETE_SELF") !== -1) { socketWatch.running = false; return }
+        if (fields[1] !== "control.sock") return
+        if (fields[0].indexOf("CREATE") !== -1) root.connectSoon()
+        else root.checkInstalled()
+      }
+    }
+    // inotifywait reports on stderr when its watch is set up.
+    stderr: SplitParser {
+      onRead: function(line) { if (String(line).indexOf("Watches established") !== -1) socketCheck.running = true }
+    }
+    // A watch that stopped (its folder removed) starts again, making the folder again, later
+    // each time it fails at once.
+    onExited: {
+      quickExits = Date.now() - startedAt < 1000 ? quickExits + 1 : 0
+      watchRestart.interval = Math.min(60000, 1000 * Math.pow(2, quickExits))
+      watchRestart.start()
+    }
+  }
+  Timer { id: watchRestart; onTriggered: socketWatch.running = true }
+  Process {
+    id: socketCheck
+    command: ["test", "-S", root.socketPath]
+    onExited: function(code) { if (code === 0) root.connectSoon() }
+  }
+
+  // The socket file appears when the daemon binds it, a moment before it listens, so a new
+  // socket gets a few tries a quarter second apart.
+  property int connectTries: 0
+  function connectSoon() { root.connectTries = 4; connectRetry.restart() }
   Timer {
-    interval: 3000
-    running: !control.connected
-    repeat: true
-    triggeredOnStart: true
-    onTriggered: control.connected = true
+    id: connectRetry
+    interval: 250
+    onTriggered: {
+      if (control.connected || root.connectTries <= 0) return
+      root.connectTries--
+      control.connected = true
+      restart()
+    }
   }
 
   // The popup (Panel.qml), loaded once and handed the bar and this widget.

@@ -91,7 +91,7 @@ Panel {
   }
 
   function open() { root.controller.show() }
-  onOpenedChanged: if (root.opened && root.carState === "down" && hostWidget) hostWidget.checkComputer()
+  onOpenedChanged: if (root.opened && !root.snap && hostWidget) hostWidget.checkComputer()
   function openFromHotkey() { root.open() }
   function close() { root.controller.hide() }
   function toggle() { if (root.opened) root.close(); else root.open() }
